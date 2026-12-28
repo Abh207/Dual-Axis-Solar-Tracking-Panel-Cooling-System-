@@ -9,16 +9,15 @@ export function SolarPanelVisualization({ telemetry, mode, large = false }) {
   const servoX = hasX ? telemetry.servoX : 90;
   const servoY = hasY ? telemetry.servoY : 90;
 
-  // Map 0..180 servo degrees to a clean illustrative CSS 3D rotation
   const rotateY = ((servoX - 90) / 90) * 34;
   const rotateX = ((90 - servoY) / 90) * 28 + 20;
 
   return (
-    <div className="panel flex flex-col p-5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+    <section className="overflow-hidden rounded-lg border border-solar-border bg-solar-card">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-solar-border bg-solar-bgSecondary px-5 py-3">
         <div className="flex items-center gap-2">
-          <Compass className="h-4.5 w-4.5 text-solar-green" aria-hidden="true" />
-          <h3 className="font-display text-base font-semibold text-solar-white">
+          <Compass className="h-4 w-4 text-solar-cyan" aria-hidden="true" />
+          <h3 className="font-display text-sm font-semibold text-solar-white">
             Dual-Axis Panel Orientation
           </h3>
         </div>
@@ -31,106 +30,107 @@ export function SolarPanelVisualization({ telemetry, mode, large = false }) {
         </StatusPill>
       </div>
 
-      {/* 3D illustrative solar array viewport */}
-      <div
-        className={`relative mt-4 flex items-center justify-center overflow-hidden rounded-xl border border-solar-border bg-solar-bgSecondary bg-tech-grid bg-grid ${
-          large ? 'min-h-[320px] sm:min-h-[380px]' : 'min-h-[240px]'
-        }`}
-        style={{ perspective: '900px' }}
-      >
-        {/* Subtle radial horizon glow */}
+      {/* Wide side-by-side instrument layout */}
+      <div className="grid lg:grid-cols-12">
         <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_38%,rgba(57,255,136,0.12),transparent_62%)]"
-        />
-
-        {/* Reference compass labels */}
-        <span className="pointer-events-none absolute left-3 top-3 font-mono text-[10px] uppercase tracking-widest text-solar-muted">
-          AZIMUTH (X): {hasX ? formatAngle(servoX) : '—'}
-        </span>
-        <span className="pointer-events-none absolute right-3 top-3 font-mono text-[10px] uppercase tracking-widest text-solar-muted">
-          TILT (Y): {hasY ? formatAngle(servoY) : '—'}
-        </span>
-
-        {/* Illustrative panel assembly */}
-        <div className="relative flex flex-col items-center">
-          <div
-            className="transition-transform duration-500 ease-out"
-            style={{
-              transform: `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`,
-              transformStyle: 'preserve-3d',
-            }}
-          >
-            <div
-              className={`relative grid grid-cols-4 grid-rows-3 gap-1.5 rounded-lg border-2 border-solar-green/60 bg-[#0d1c16] p-2 shadow-[0_24px_48px_rgba(0,0,0,0.65),0_0_24px_rgba(57,255,136,0.18)] ${
-                large ? 'h-44 w-64 sm:h-52 sm:w-80' : 'h-32 w-48 sm:h-36 sm:w-56'
-              }`}
-            >
-              {Array.from({ length: 12 }).map((_, i) => (
-                <div
-                  key={i}
-                  className="rounded-[3px] border border-solar-cyan/25 bg-gradient-to-br from-[#102e29] via-[#0c1f1c] to-[#081513]"
-                />
-              ))}
-              {/* Subtle sun reflection line */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 rounded-md bg-gradient-to-tr from-transparent via-solar-green/10 to-solar-cyan/10"
-              />
-            </div>
-          </div>
-
-          {/* Pedestal */}
-          <div className="mt-2 h-8 w-2 rounded-full bg-gradient-to-b from-solar-border to-solar-bg" />
-          <div className="h-2.5 w-20 rounded-full border border-solar-border bg-solar-elevated" />
-        </div>
-      </div>
-
-      {/* Angle readout strip */}
-      <div className="mt-4 grid grid-cols-2 gap-3">
-        <div className="rounded-xl border border-solar-border bg-solar-bgSecondary p-3">
-          <p className="text-[11px] uppercase tracking-wider text-solar-muted">X-Axis Servo (GPIO 18)</p>
-          <p className="mt-1 font-display text-xl font-bold text-solar-white tabular-nums">
-            {hasX ? formatAngle(servoX) : '—'}
-          </p>
-        </div>
-        <div className="rounded-xl border border-solar-border bg-solar-bgSecondary p-3">
-          <p className="text-[11px] uppercase tracking-wider text-solar-muted">Y-Axis Servo (GPIO 19)</p>
-          <p className="mt-1 font-display text-xl font-bold text-solar-white tabular-nums">
-            {hasY ? formatAngle(servoY) : '—'}
-          </p>
-        </div>
-      </div>
-
-      {/* LDR firmware transparency panel */}
-      <div className="mt-3 rounded-xl border border-solar-border/80 bg-solar-bgSecondary/70 p-3">
-        <div className="flex items-start justify-between gap-2">
-          <div className="flex items-center gap-2 text-xs font-semibold text-solar-white">
-            <AlertCircle className="h-3.5 w-3.5 text-solar-amber" aria-hidden="true" />
-            Four LDR Sensors &amp; Tracking Flag
-          </div>
-          <span className="rounded-md border border-solar-amber/35 bg-solar-amber/10 px-1.5 py-0.5 text-[10px] font-medium text-solar-amber">
-            Not available from firmware
+          className={`relative flex items-center justify-center overflow-hidden bg-[#090e0b] bg-tech-grid bg-grid lg:col-span-7 ${
+            large ? 'min-h-[310px] sm:min-h-[360px]' : 'min-h-[250px]'
+          }`}
+          style={{ perspective: '900px' }}
+        >
+          <span className="pointer-events-none absolute left-3 top-3 font-mono text-[10px] uppercase tracking-widest text-solar-muted">
+            AZIMUTH: {hasX ? formatAngle(servoX) : '—'}
           </span>
-        </div>
-        <div className="mt-2.5 grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
-          {['LDR 1 (G32)', 'LDR 2 (G33)', 'LDR 3 (G34)', 'LDR 4 (G35)'].map((label) => (
+          <span className="pointer-events-none absolute right-3 top-3 font-mono text-[10px] uppercase tracking-widest text-solar-muted">
+            TILT: {hasY ? formatAngle(servoY) : '—'}
+          </span>
+
+          <div className="relative flex flex-col items-center">
             <div
-              key={label}
-              className="rounded-lg border border-dashed border-solar-border px-2.5 py-1.5 text-center"
+              className="transition-transform duration-500 ease-out"
+              style={{
+                transform: `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`,
+                transformStyle: 'preserve-3d',
+              }}
             >
-              <span className="block text-[10px] text-solar-muted">{label}</span>
-              <span className="font-mono text-xs text-solar-muted/80">N/A</span>
+              <div
+                className={`grid grid-cols-4 grid-rows-3 gap-1.5 rounded-md border border-solar-green/60 bg-[#0b1914] p-2 shadow-[0_24px_42px_rgba(0,0,0,0.68)] ${
+                  large ? 'h-44 w-64 sm:h-52 sm:w-80' : 'h-32 w-48 sm:h-36 sm:w-56'
+                }`}
+              >
+                {Array.from({ length: 12 }).map((_, i) => (
+                  <div
+                    key={i}
+                    className="rounded-[2px] border border-solar-cyan/25 bg-gradient-to-br from-[#102e29] to-[#081513]"
+                  />
+                ))}
+              </div>
             </div>
-          ))}
+            <div className="mt-2 h-8 w-2 rounded-full bg-gradient-to-b from-solar-border to-solar-bg" />
+            <div className="h-2 w-20 rounded-full border border-solar-border bg-solar-elevated" />
+          </div>
         </div>
-        <p className="mt-2 flex items-start gap-1.5 text-[11px] leading-relaxed text-solar-muted">
-          <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-solar-cyan" aria-hidden="true" />
-          Illustrative visualization driven by reported servo angles — not an exact digital twin of
-          your physical linkage. Current <code>/json</code> API does not include raw LDR values or a
-          tracking-enabled flag.
-        </p>
+
+        {/* Right telemetry column — separated with hairline rules, no nested box soup */}
+        <div className="flex flex-col justify-between divide-y divide-solar-border border-t border-solar-border lg:col-span-5 lg:border-l lg:border-t-0">
+          <div className="grid grid-cols-2 divide-x divide-solar-border">
+            <div className="p-4">
+              <p className="font-mono text-[10px] uppercase tracking-wider text-solar-muted">
+                Servo X · G18
+              </p>
+              <p className="mt-1 font-display text-2xl font-semibold text-solar-white tabular-nums">
+                {hasX ? formatAngle(servoX) : '—'}
+              </p>
+              <div className="mt-2 h-1 w-full bg-solar-border">
+                <div
+                  className="h-full bg-solar-green transition-all duration-300"
+                  style={{ width: `${hasX ? (servoX / 180) * 100 : 0}%` }}
+                />
+              </div>
+            </div>
+            <div className="p-4">
+              <p className="font-mono text-[10px] uppercase tracking-wider text-solar-muted">
+                Servo Y · G19
+              </p>
+              <p className="mt-1 font-display text-2xl font-semibold text-solar-white tabular-nums">
+                {hasY ? formatAngle(servoY) : '—'}
+              </p>
+              <div className="mt-2 h-1 w-full bg-solar-border">
+                <div
+                  className="h-full bg-solar-cyan transition-all duration-300"
+                  style={{ width: `${hasY ? (servoY / 180) * 100 : 0}%` }}
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="p-4">
+            <div className="flex items-center justify-between gap-2">
+              <span className="flex items-center gap-1.5 text-xs font-medium text-solar-white">
+                <AlertCircle className="h-3.5 w-3.5 text-solar-amber" aria-hidden="true" />
+                LDR Quadrant Array
+              </span>
+              <span className="font-mono text-[10px] text-solar-amber">
+                Not available from firmware
+              </span>
+            </div>
+            <div className="mt-2.5 grid grid-cols-4 divide-x divide-solar-border border border-dashed border-solar-border text-center">
+              {['G32', 'G33', 'G34', 'G35'].map((pin) => (
+                <div key={pin} className="py-1.5">
+                  <span className="block font-mono text-[9px] text-solar-muted">{pin}</span>
+                  <span className="font-mono text-[11px] text-solar-muted/75">N/A</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <p className="flex items-start gap-2 bg-solar-bgSecondary/60 p-4 text-[11px] leading-relaxed text-solar-muted">
+            <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-solar-cyan" aria-hidden="true" />
+            Illustrative angle representation only — not an exact digital twin of your physical
+            mount.
+          </p>
+        </div>
       </div>
-    </div>
+    </section>
   );
 }

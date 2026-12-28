@@ -12,12 +12,11 @@ import {
 } from 'recharts';
 import { Thermometer } from 'lucide-react';
 import { cToF, formatTimestamp } from '../../utils/formatters';
-import { EmptyState } from '../common/EmptyState';
 
 const RANGES = [
-  { id: '1m', label: '1 min', ms: 60 * 1000 },
-  { id: '5m', label: '5 min', ms: 5 * 60 * 1000 },
-  { id: '15m', label: '15 min', ms: 15 * 60 * 1000 },
+  { id: '1m', label: '1m', ms: 60 * 1000 },
+  { id: '5m', label: '5m', ms: 5 * 60 * 1000 },
+  { id: '15m', label: '15m', ms: 15 * 60 * 1000 },
 ];
 
 export function TemperatureChart({
@@ -28,7 +27,7 @@ export function TemperatureChart({
   temp1Label = 'Temperature Sensor 1',
   temp2Label = 'Temperature Sensor 2',
   title = 'Temperature Monitoring',
-  height = 250,
+  height = 260,
 }) {
   const [range, setRange] = useState('5m');
 
@@ -54,17 +53,19 @@ export function TemperatureChart({
   const critVal = unit === 'F' ? Number(cToF(criticalThresholdC).toFixed(1)) : criticalThresholdC;
 
   return (
-    <div className="panel p-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
+    <section className="overflow-hidden rounded-lg border border-solar-border bg-solar-card">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-solar-border bg-solar-bgSecondary px-5 py-3">
         <div>
-          <h3 className="font-display text-base font-semibold text-solar-white">{title}</h3>
-          <p className="mt-0.5 text-xs text-solar-muted">
-            App alert lines: {warnVal}°{unit} warn · {critVal}°{unit} critical (not firmware limits)
+          <h3 className="font-display text-sm font-semibold tracking-tight text-solar-white">
+            {title}
+          </h3>
+          <p className="font-mono text-[10px] uppercase tracking-wider text-solar-muted">
+            APP ALERT LINES: {warnVal}°{unit} WARN / {critVal}°{unit} CRIT (NOT FIRMWARE LIMITS)
           </p>
         </div>
 
         <div
-          className="inline-flex rounded-lg border border-solar-border bg-solar-bgSecondary p-0.5"
+          className="inline-flex overflow-hidden rounded-md border border-solar-border bg-solar-bg"
           role="group"
           aria-label="Temperature chart time range"
         >
@@ -74,7 +75,7 @@ export function TemperatureChart({
               type="button"
               onClick={() => setRange(r.id)}
               aria-pressed={range === r.id}
-              className={`rounded-md px-2.5 py-1 text-xs font-medium transition ${
+              className={`border-r border-solar-border px-2.5 py-1 font-mono text-[11px] font-medium transition last:border-r-0 ${
                 range === r.id
                   ? 'bg-solar-green/15 text-solar-green'
                   : 'text-solar-muted hover:text-solar-white'
@@ -86,50 +87,55 @@ export function TemperatureChart({
         </div>
       </div>
 
-      <div className="mt-4">
+      <div className="p-4 sm:p-5">
         {data.length === 0 ? (
-          <EmptyState
-            icon={Thermometer}
-            title="Collecting readings"
-            description="Collecting readings. Chart history will appear as data becomes available."
-          />
+          <div
+            style={{ height }}
+            className="flex flex-col items-center justify-center bg-tech-grid bg-grid text-center"
+          >
+            <Thermometer className="h-6 w-6 text-solar-muted/60" aria-hidden="true" />
+            <p className="mt-2.5 text-sm font-medium text-solar-white">Collecting readings</p>
+            <p className="mt-1 max-w-xs text-xs text-solar-muted">
+              Chart history will appear as data becomes available.
+            </p>
+          </div>
         ) : (
           <div style={{ height }} className="w-full">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={data} margin={{ top: 8, right: 14, left: -4, bottom: 4 }}>
-                <CartesianGrid stroke="#29362E" strokeDasharray="3 3" strokeOpacity={0.55} />
+                <CartesianGrid stroke="#29362E" strokeDasharray="2 4" strokeOpacity={0.5} vertical={false} />
                 <XAxis
                   dataKey="time"
-                  stroke="#A1ADA5"
-                  tick={{ fontSize: 11, fill: '#A1ADA5' }}
-                  minTickGap={32}
+                  stroke="#9CA8A0"
+                  tick={{ fontSize: 10, fill: '#9CA8A0', fontFamily: 'JetBrains Mono, monospace' }}
+                  minTickGap={34}
                 />
                 <YAxis
-                  stroke="#A1ADA5"
-                  tick={{ fontSize: 11, fill: '#A1ADA5' }}
+                  stroke="#9CA8A0"
+                  tick={{ fontSize: 10, fill: '#9CA8A0', fontFamily: 'JetBrains Mono, monospace' }}
                   unit={`°${unit}`}
                 />
                 <Tooltip
                   contentStyle={{
                     backgroundColor: '#18221B',
                     borderColor: '#29362E',
-                    borderRadius: '10px',
+                    borderRadius: '6px',
                     fontSize: '12px',
                     color: '#F5F7F5',
                   }}
                 />
-                <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '6px' }} />
+                <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '6px' }} />
                 <ReferenceLine
                   y={warnVal}
                   stroke="#FFB020"
                   strokeDasharray="4 4"
-                  label={{ value: 'Warn', fill: '#FFB020', fontSize: 10, position: 'insideTopRight' }}
+                  label={{ value: 'WARN', fill: '#FFB020', fontSize: 9, position: 'insideTopRight' }}
                 />
                 <ReferenceLine
                   y={critVal}
                   stroke="#FF4D5D"
                   strokeDasharray="4 4"
-                  label={{ value: 'Crit', fill: '#FF4D5D', fontSize: 10, position: 'insideTopRight' }}
+                  label={{ value: 'CRIT', fill: '#FF4D5D', fontSize: 9, position: 'insideTopRight' }}
                 />
                 <Line
                   type="monotone"
@@ -156,6 +162,11 @@ export function TemperatureChart({
           </div>
         )}
       </div>
-    </div>
+
+      <div className="flex items-center justify-between border-t border-solar-border/70 px-5 py-2 font-mono text-[10px] text-solar-muted">
+        <span>SAMPLES: {data.length}</span>
+        <span>BUS: ONEWIRE GPIO 4</span>
+      </div>
+    </section>
   );
 }

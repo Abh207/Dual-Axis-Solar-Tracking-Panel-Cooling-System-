@@ -1,66 +1,24 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Line, LineChart, ResponsiveContainer } from 'recharts';
-import {
-  Activity,
-  ArrowRight,
-  Clock,
-  Compass,
-  Cpu,
-  Droplets,
-  LayoutDashboard,
-  Radio,
-  Thermometer,
-  Wifi,
-  Zap,
-} from 'lucide-react';
+import { ArrowRight, Compass, Droplets, Radio } from 'lucide-react';
 import { useDevice } from '../context/DeviceContext';
-import { formatNumber, formatRelativeAge, formatTempValue } from '../utils/formatters';
 import { PublicLayout } from '../components/layout/PublicLayout';
-import { ConnectionBadge } from '../components/common/ConnectionBadge';
+import { OpenTelemetryHero } from '../components/instruments/OpenTelemetryHero';
+import {
+  CurrentFlowMotif,
+  ThermalScaleMotif,
+  VoltageSignalMotif,
+} from '../components/ui/TechnicalMotifs';
+
 import heroSolarRig from '../assets/hero-solar-rig.jpg';
-
-const HOME_FEATURES = [
-  {
-    icon: Compass,
-    title: 'Dual-Axis Solar Tracking',
-    text: 'Monitors X-axis (GPIO 18) and Y-axis (GPIO 19) servo angles updated automatically by the ESP32 tracking loop.',
-  },
-  {
-    icon: Thermometer,
-    title: 'Real-Time Temperature Monitoring',
-    text: 'Tracks two DS18B20 OneWire sensors on GPIO 4 with automatic disconnect (-127°C) detection and configurable app alerts.',
-  },
-  {
-    icon: Droplets,
-    title: 'Smart Cooling Control',
-    text: 'Safe manual ON/OFF commands to the MOSFET-switched water pump (GPIO 13) with confirmation dialogs and /json verification.',
-  },
-  {
-    icon: Zap,
-    title: 'Electrical Performance',
-    text: 'Measures panel voltage (GPIO 39 divider ×11) and ACS712 current (GPIO 36), computing power strictly when both are valid.',
-  },
-  {
-    icon: LayoutDashboard,
-    title: 'Live IoT Dashboard',
-    text: 'Non-overlapping polling, readable Recharts trends, beginner-friendly Simple View, stale-data warnings, and CSV export.',
-  },
-  {
-    icon: Cpu,
-    title: 'Connected Hardware Reference',
-    text: 'Documents every GPIO mapping, sensor limitation, CORS requirement, and firmware endpoint with zero fabricated values.',
-  },
-];
-
-const HERO_PILLS = [
-  { icon: Compass, label: 'Dual-Axis Tracking' },
-  { icon: Activity, label: 'Real-Time Monitoring' },
-  { icon: Droplets, label: 'Smart Cooling Control' },
-];
+import esp32Img from '../assets/showcase-esp32.jpg';
+import ds18b20Img from '../assets/showcase-ds18b20.jpg';
+import acs712Img from '../assets/showcase-acs712.jpg';
+import servosImg from '../assets/showcase-servos.jpg';
+import pumpImg from '../assets/showcase-pump.jpg';
 
 export default function Home() {
-  const { connectionStatus, mode, telemetry, history, lastUpdateAt, now, settings } = useDevice();
+  const { connectionStatus, mode, telemetry, lastUpdateAt, now, settings } = useDevice();
   const isLiveConnected = connectionStatus === 'connected';
   const isDemo = mode === 'demo';
 
@@ -77,14 +35,6 @@ export default function Home() {
       ? 'Demo (Simulated)'
       : 'Disconnected';
 
-  const monitoringLabel = isLiveConnected
-    ? 'Active'
-    : isDemo
-    ? 'Simulated'
-    : connectionStatus === 'unconfigured'
-    ? 'Not configured'
-    : 'Disconnected';
-
   const trackingLabel =
     telemetry?.servoXValid && telemetry?.servoYValid
       ? isDemo
@@ -92,135 +42,40 @@ export default function Home() {
         : `X ${Math.round(telemetry.servoX)}° / Y ${Math.round(telemetry.servoY)}°`
       : 'Unverified';
 
-  const previewCards = [
-    {
-      label: 'Panel Voltage',
-      value:
-        telemetry?.voltage !== null && telemetry?.voltage !== undefined
-          ? formatNumber(telemetry.voltage, 2)
-          : null,
-      unit: 'V',
-      icon: Zap,
-      accentBorder: 'border-t-solar-greenDark',
-      iconClass: 'border-solar-greenDark/30 bg-solar-greenDark/10 text-solar-greenDark',
-      stroke: '#00C875',
-      sparkData: history
-        .slice(-24)
-        .filter((p) => p.voltage !== null)
-        .map((p) => ({ v: p.voltage })),
-      sparkKey: 'v',
-      sub: isLiveConnected
-        ? 'GPIO 39 • Divider ×11'
-        : isDemo
-        ? 'Simulated voltage reading'
-        : 'Waiting for device connection',
-    },
-    {
-      label: 'Panel Current',
-      value:
-        telemetry?.current !== null && telemetry?.current !== undefined
-          ? formatNumber(telemetry.current, 2)
-          : null,
-      unit: 'A',
-      icon: Activity,
-      accentBorder: 'border-t-solar-cyan',
-      iconClass: 'border-solar-cyan/30 bg-solar-cyan/10 text-solar-cyan',
-      stroke: '#38D9FF',
-      sparkData: history
-        .slice(-24)
-        .filter((p) => p.current !== null)
-        .map((p) => ({ v: p.current })),
-      sparkKey: 'v',
-      sub: isLiveConnected
-        ? 'GPIO 36 • ACS712-20A'
-        : isDemo
-        ? 'Simulated current reading'
-        : 'Waiting for device connection',
-    },
-    {
-      label: 'Panel Power',
-      value:
-        telemetry?.power !== null && telemetry?.power !== undefined
-          ? formatNumber(telemetry.power, 2)
-          : null,
-      unit: 'W',
-      icon: Radio,
-      accentBorder: 'border-t-solar-green',
-      iconClass: 'border-solar-green/30 bg-solar-green/10 text-solar-green',
-      stroke: '#39FF88',
-      sparkData: history
-        .slice(-24)
-        .filter((p) => p.power !== null)
-        .map((p) => ({ v: p.power })),
-      sparkKey: 'v',
-      sub: isLiveConnected
-        ? 'Calculated (V × I)'
-        : isDemo
-        ? 'Simulated power output'
-        : 'Waiting for device connection',
-    },
-    {
-      label: 'Panel Temperature',
-      value: telemetry?.temp1Valid
-        ? formatTempValue(telemetry.temp1, settings.tempUnit, 1)
-        : null,
-      unit: `°${settings.tempUnit}`,
-      icon: Thermometer,
-      accentBorder: 'border-t-solar-amber',
-      iconClass: 'border-solar-amber/30 bg-solar-amber/10 text-solar-amber',
-      stroke: '#FFB020',
-      sparkData: history
-        .slice(-24)
-        .filter((p) => p.temp1Valid)
-        .map((p) => ({ v: p.temp1 })),
-      sparkKey: 'v',
-      sub: telemetry?.temp1Valid
-        ? `${settings.temp1Label}${isDemo ? ' (Demo)' : ''}`
-        : isLiveConnected
-        ? `${settings.temp1Label} unavailable`
-        : 'Waiting for device connection',
-    },
-  ];
-
   return (
     <PublicLayout>
-      {/* Hero section — tighter, balanced two-column composition */}
-      <section className="relative overflow-hidden border-b border-solar-border/80">
+      {/* ─── OPEN HERO (Seamless dark canvas, NO outer rectangle) ─── */}
+      <section className="relative overflow-hidden">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-tech-grid bg-grid opacity-30"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_20%_25%,rgba(57,255,136,0.07),transparent_52%)]"
+          className="pointer-events-none absolute inset-0 bg-tech-grid bg-grid opacity-20"
         />
 
-        <div className="relative z-10 mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8 lg:py-16">
-          <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
-            {/* Left column */}
+        <div className="relative z-10 mx-auto max-w-7xl px-4 pb-8 pt-10 sm:px-6 sm:pb-12 sm:pt-14 lg:px-8">
+          <div className="grid items-center gap-10 lg:grid-cols-12">
+            {/* Editorial intro */}
             <motion.div
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4 }}
-              className="lg:col-span-6"
+              className="lg:col-span-5"
             >
-              <span className="inline-flex items-center gap-2 rounded-full border border-solar-green/30 bg-solar-green/10 px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-solar-green">
-                <span className="h-1.5 w-1.5 rounded-full bg-solar-green" aria-hidden="true" />
-                Smart Solar Monitoring Platform
-              </span>
+              <p className="font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-solar-green">
+                SolarSync · ESP32 IoT Platform
+              </p>
 
-              <h1 className="mt-5 font-display text-3xl font-bold leading-[1.1] tracking-tight text-solar-white sm:text-5xl">
+              <h1 className="mt-4 font-display text-4xl font-bold leading-[1.06] tracking-tight text-solar-white sm:text-5xl xl:text-[56px]">
                 Intelligent Solar Energy.
                 <br />
                 <span className="text-solar-green">Precisely Controlled.</span>
               </h1>
 
-              <p className="mt-4 max-w-xl text-base leading-relaxed text-solar-muted">
-                Track sunlight across two axes, monitor real-time electrical performance, and manage
-                your solar cooling system through one connected platform.
+              <p className="mt-5 max-w-lg text-base leading-relaxed text-solar-muted">
+                Dual-axis sunlight tracking, live electrical instrumentation, and verified cooling
+                pump control — connected directly to your ESP32 controller.
               </p>
 
-              <div className="mt-7 flex flex-wrap gap-3">
+              <div className="mt-8 flex flex-wrap gap-3">
                 <Link to="/dashboard" className="btn-primary px-6 py-3">
                   Open Dashboard <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
@@ -229,268 +84,324 @@ export default function Home() {
                 </Link>
               </div>
 
-              {/* Three compact feature indicators */}
-              <div className="mt-8 flex flex-wrap gap-x-5 gap-y-2.5 border-t border-solar-border/80 pt-5">
-                {HERO_PILLS.map((pill) => {
-                  const Icon = pill.icon;
-                  return (
-                    <span
-                      key={pill.label}
-                      className="inline-flex items-center gap-2 text-xs font-medium text-solar-white/90"
-                    >
-                      <Icon className="h-4 w-4 text-solar-green" aria-hidden="true" />
-                      {pill.label}
-                    </span>
-                  );
-                })}
+              {/* Open inline status markers — no cards */}
+              <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-solar-border/70 pt-5 text-xs">
+                <div>
+                  <span className="block font-mono text-[9px] uppercase tracking-[0.14em] text-solar-muted">
+                    ESP32
+                  </span>
+                  <span
+                    className={`font-semibold ${
+                      isLiveConnected
+                        ? 'text-solar-green'
+                        : isDemo || connectionStatus === 'stale'
+                        ? 'text-solar-amber'
+                        : connectionStatus === 'disconnected'
+                        ? 'text-solar-red'
+                        : 'text-solar-white'
+                    }`}
+                  >
+                    {espStatusLabel}
+                  </span>
+                </div>
+                <span className="h-6 w-px bg-solar-border" aria-hidden="true" />
+                <div>
+                  <span className="block font-mono text-[9px] uppercase tracking-[0.14em] text-solar-muted">
+                    Monitoring
+                  </span>
+                  <span className={`font-semibold ${isLiveConnected ? 'text-solar-green' : 'text-solar-white'}`}>
+                    {isLiveConnected ? 'Active' : isDemo ? 'Simulated' : 'Idle'}
+                  </span>
+                </div>
+                <span className="h-6 w-px bg-solar-border" aria-hidden="true" />
+                <div>
+                  <span className="block font-mono text-[9px] uppercase tracking-[0.14em] text-solar-muted">
+                    Tracking
+                  </span>
+                  <span className="font-mono font-semibold text-solar-cyan">{trackingLabel}</span>
+                </div>
               </div>
             </motion.div>
 
-            {/* Right column — Realistic hardware visual + honest status strip */}
+            {/* Seamlessly blended hardware visual */}
             <motion.div
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.48, delay: 0.06 }}
-              className="lg:col-span-6"
+              initial={{ opacity: 0, scale: 0.985 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.5, delay: 0.05 }}
+              className="relative lg:col-span-7"
             >
-              <div className="overflow-hidden rounded-2xl border border-solar-border bg-solar-bgSecondary shadow-card">
-                <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#080B0A]">
-                  <img
-                    src={heroSolarRig}
-                    alt="Smart dual-axis solar tracking panel mounted on a precision gimbal with an ESP32 controller enclosure"
-                    className="h-full w-full object-cover object-center"
-                  />
-                  {/* Subtle edge blend */}
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0D120F] via-transparent to-[#080B0A]/30"
-                  />
-
-                  {/* Subtle animated energy-flow accent along the lower edge */}
-                  <svg
-                    viewBox="0 0 640 20"
-                    preserveAspectRatio="none"
-                    className="pointer-events-none absolute inset-x-0 bottom-0 h-5 w-full"
-                    aria-hidden="true"
-                  >
-                    <line
-                      x1="0"
-                      y1="18"
-                      x2="640"
-                      y2="18"
-                      stroke="#39FF88"
-                      strokeWidth="1.5"
-                      strokeOpacity="0.6"
-                      className="energy-flow-line"
-                    />
-                  </svg>
-
-                  {/* Minimal hardware labels */}
-                  <span className="pointer-events-none absolute left-3 top-3 rounded-md border border-solar-border/80 bg-solar-bg/80 px-2.5 py-1 font-mono text-[10px] font-medium uppercase tracking-wider text-solar-cyan backdrop-blur-sm">
-                    2-Axis PV Tracker
-                  </span>
-                  <span className="pointer-events-none absolute right-3 top-3 rounded-md border border-solar-border/80 bg-solar-bg/80 px-2.5 py-1 font-mono text-[10px] font-medium uppercase tracking-wider text-solar-green backdrop-blur-sm">
-                    ESP32 • /json
-                  </span>
-                </div>
-
-                {/* Truthful compact system-status panel */}
-                <div className="grid grid-cols-3 divide-x divide-solar-border border-t border-solar-border bg-solar-card">
-                  <div className="px-3.5 py-3">
-                    <span className="block text-[10px] font-medium uppercase tracking-wider text-solar-muted">
-                      ESP32 Connection
-                    </span>
-                    <span
-                      className={`mt-1 block truncate text-xs font-semibold ${
-                        connectionStatus === 'connected'
-                          ? 'text-solar-green'
-                          : connectionStatus === 'demo' || connectionStatus === 'stale'
-                          ? 'text-solar-amber'
-                          : connectionStatus === 'disconnected'
-                          ? 'text-solar-red'
-                          : 'text-solar-white/85'
-                      }`}
-                    >
-                      {espStatusLabel}
-                    </span>
-                  </div>
-                  <div className="px-3.5 py-3">
-                    <span className="block text-[10px] font-medium uppercase tracking-wider text-solar-muted">
-                      Solar Monitoring
-                    </span>
-                    <span
-                      className={`mt-1 block truncate text-xs font-semibold ${
-                        isLiveConnected
-                          ? 'text-solar-green'
-                          : isDemo
-                          ? 'text-solar-amber'
-                          : 'text-solar-white/85'
-                      }`}
-                    >
-                      {monitoringLabel}
-                    </span>
-                  </div>
-                  <div className="px-3.5 py-3">
-                    <span className="block text-[10px] font-medium uppercase tracking-wider text-solar-muted">
-                      Tracking Status
-                    </span>
-                    <span className="mt-1 block truncate font-mono text-xs font-semibold text-solar-cyan">
-                      {trackingLabel}
-                    </span>
-                  </div>
-                </div>
+              <div className="relative aspect-[16/10] w-full overflow-hidden">
+                <img
+                  src={heroSolarRig}
+                  alt="Smart dual-axis solar tracking panel mounted on a precision gimbal with an ESP32 controller enclosure"
+                  className="h-full w-full object-cover object-center"
+                />
+                {/* Feather all four edges softly into #080B0A */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0"
+                  style={{
+                    background:
+                      'radial-gradient(ellipse 75% 75% at 50% 50%, transparent 45%, #080B0A 100%)',
+                  }}
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#080B0A] to-transparent"
+                />
+                <span className="pointer-events-none absolute bottom-5 left-5 font-mono text-[10px] uppercase tracking-[0.16em] text-solar-muted">
+                  2-AXIS PV TRACKER · ESP32 HTTP API
+                </span>
               </div>
             </motion.div>
           </div>
         </div>
       </section>
 
-      {/* Live Telemetry Snapshot — pulled right below hero */}
-      <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <div className="flex flex-wrap items-center gap-2.5">
-              <h2 className="font-display text-xl font-bold text-solar-white sm:text-2xl">
-                Live Telemetry Snapshot
-              </h2>
-              <ConnectionBadge status={connectionStatus} />
-            </div>
-            <p className="mt-1 text-sm text-solar-muted">
-              Real-time measurements from your ESP32 controller. No fabricated readings are shown in
-              LIVE mode.
-            </p>
-          </div>
+      {/* ─── OPEN LIVE TELEMETRY INSTRUMENT (Replaces the 4-card grid!) ─── */}
+      <OpenTelemetryHero
+        telemetry={telemetry}
+        connectionStatus={connectionStatus}
+        mode={mode}
+        settings={settings}
+        lastUpdateAt={lastUpdateAt}
+        now={now}
+        rightAction={
+          <Link to="/dashboard" className="font-mono text-[11px] font-semibold text-solar-green hover:underline">
+            Full Dashboard →
+          </Link>
+        }
+      />
 
-          <div className="flex items-center gap-3">
-            {lastUpdateAt && (
-              <span className="hidden items-center gap-1.5 text-xs text-solar-muted sm:inline-flex">
-                <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-                {formatRelativeAge(lastUpdateAt, now)}
-              </span>
-            )}
-            <Link to="/dashboard" className="btn-secondary px-4 py-2 text-xs sm:text-sm">
-              View Full Dashboard <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-          </div>
-        </div>
-
-        <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {previewCards.map((card) => {
-            const Icon = card.icon;
-            return (
-              <div
-                key={card.label}
-                className={`panel flex flex-col justify-between border-t-2 p-5 transition-colors hover:border-solar-green/40 ${card.accentBorder}`}
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <p className="text-xs font-medium uppercase tracking-wider text-solar-muted">
-                      {card.label}
-                    </p>
-                    <div className="mt-2 flex items-baseline gap-1.5">
-                      <span className="font-display text-3xl font-bold text-solar-white tabular-nums">
-                        {card.value ?? '—'}
-                      </span>
-                      {card.value !== null && (
-                        <span className="text-sm font-medium text-solar-muted">{card.unit}</span>
-                      )}
-                    </div>
-                  </div>
-                  <div
-                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border ${card.iconClass}`}
-                  >
-                    <Icon className="h-4.5 w-4.5" aria-hidden="true" />
-                  </div>
-                </div>
-
-                {card.sparkData.length > 1 && (
-                  <div className="mt-3 h-9 w-full">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <LineChart data={card.sparkData}>
-                        <Line
-                          type="monotone"
-                          dataKey={card.sparkKey}
-                          stroke={card.stroke}
-                          strokeWidth={1.75}
-                          dot={false}
-                          isAnimationActive={false}
-                        />
-                      </LineChart>
-                    </ResponsiveContainer>
-                  </div>
-                )}
-
-                <p className="mt-3 border-t border-solar-border/60 pt-2.5 text-xs text-solar-muted">
-                  {card.sub}
-                </p>
+      {/* ─── ALTERNATING OPEN EDITORIAL FEATURES (No box soup!) ─── */}
+      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+        <div className="space-y-16 lg:space-y-24">
+          {/* 01 Tracking */}
+          <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-14">
+            <div className="relative overflow-hidden lg:col-span-6">
+              <div className="aspect-[16/10] w-full overflow-hidden">
+                <img
+                  src={servosImg}
+                  alt="Metal-gear dual-axis servo motors"
+                  className="h-full w-full object-cover object-center transition-transform duration-700 hover:scale-[1.03]"
+                />
               </div>
-            );
-          })}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent to-[#080B0A]/60"
+              />
+            </div>
+            <div className="lg:col-span-6">
+              <span className="font-mono text-xs text-solar-green">01 · DUAL-AXIS TRACKING</span>
+              <h2 className="mt-2 font-display text-3xl font-semibold tracking-tight text-solar-white">
+                Follow Sunlight Across Azimuth &amp; Elevation
+              </h2>
+              <p className="mt-4 max-w-lg text-sm leading-relaxed text-solar-muted sm:text-base">
+                Four LDR sensors guide the ESP32 <code className="font-mono text-solar-cyan">trackingStep()</code> loop,
+                positioning horizontal (GPIO 18) and vertical (GPIO 19) servos via PWM between 0°
+                and 180°.
+              </p>
+              <div className="mt-6 flex items-center gap-6 border-t border-solar-border/70 pt-4 font-mono text-[11px] text-solar-muted">
+                <span className="flex items-center gap-1.5 text-solar-white">
+                  <Compass className="h-3.5 w-3.5 text-solar-green" aria-hidden="true" />
+                  GPIO 18 / 19 PWM
+                </span>
+                <span>LDR telemetry not in /json yet</span>
+              </div>
+            </div>
+          </div>
+
+          {/* 02 Electrical — Open waveform motifs instead of cards */}
+          <div className="grid items-center gap-8 border-y border-solar-border/70 py-14 lg:grid-cols-12 lg:gap-14">
+            <div className="order-2 lg:order-1 lg:col-span-6">
+              <span className="font-mono text-xs text-solar-cyan">02 · ELECTRICAL INSTRUMENTATION</span>
+              <h2 className="mt-2 font-display text-3xl font-semibold tracking-tight text-solar-white">
+                Honest Voltage, Current &amp; Power Readouts
+              </h2>
+              <p className="mt-4 max-w-lg text-sm leading-relaxed text-solar-muted sm:text-base">
+                Samples panel voltage (GPIO 39 divider ×11) and ACS712 current (GPIO 36, 100 mV/A
+                config). Power is calculated strictly when both readings are valid — never faked.
+              </p>
+              <Link
+                to="/monitoring"
+                className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-solar-green hover:underline"
+              >
+                Open Live Monitoring <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
+            <div className="order-1 space-y-6 lg:order-2 lg:col-span-6">
+              <div className="space-y-2 border-b border-solar-border/60 pb-5">
+                <div className="flex items-baseline justify-between">
+                  <span className="font-mono text-[11px] uppercase tracking-wider text-solar-muted">
+                    Voltage Signal · GPIO 39
+                  </span>
+                  <span className="font-mono text-xs text-solar-greenDark">×11 Divider</span>
+                </div>
+                <VoltageSignalMotif active={isLiveConnected || isDemo} />
+              </div>
+              <div className="space-y-2 border-b border-solar-border/60 pb-5">
+                <div className="flex items-baseline justify-between">
+                  <span className="font-mono text-[11px] uppercase tracking-wider text-solar-muted">
+                    Current Flow · GPIO 36
+                  </span>
+                  <span className="font-mono text-xs text-solar-cyan">ACS712-20A</span>
+                </div>
+                <CurrentFlowMotif active={isLiveConnected || isDemo} />
+              </div>
+              <div className="space-y-2">
+                <div className="flex items-baseline justify-between">
+                  <span className="font-mono text-[11px] uppercase tracking-wider text-solar-muted">
+                    Thermal Scale · GPIO 4
+                  </span>
+                  <span className="font-mono text-xs text-solar-amber">2× DS18B20</span>
+                </div>
+                <ThermalScaleMotif
+                  valueC={telemetry?.temp1Valid ? telemetry.temp1 : null}
+                  warnC={settings.tempWarningC}
+                  critC={settings.tempCriticalC}
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* 03 Cooling */}
+          <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-14">
+            <div className="relative overflow-hidden lg:col-span-6">
+              <div className="aspect-[16/10] w-full overflow-hidden">
+                <img
+                  src={pumpImg}
+                  alt="Water cooling pump and silicone tubing"
+                  className="h-full w-full object-cover object-center transition-transform duration-700 hover:scale-[1.03]"
+                />
+              </div>
+            </div>
+            <div className="lg:col-span-6">
+              <span className="font-mono text-xs text-solar-amber">03 · THERMAL &amp; COOLING</span>
+              <h2 className="mt-2 font-display text-3xl font-semibold tracking-tight text-solar-white">
+                Verified Manual Pump Control
+              </h2>
+              <p className="mt-4 max-w-lg text-sm leading-relaxed text-solar-muted sm:text-base">
+                Every <code className="font-mono text-solar-cyan">/pump/on</code> or{' '}
+                <code className="font-mono text-solar-cyan">/pump/off</code> request passes through
+                a confirmation step and immediately re-queries{' '}
+                <code className="font-mono text-solar-green">/json</code> to confirm GPIO 13 state.
+              </p>
+              <div className="mt-6 flex items-center gap-6 border-t border-solar-border/70 pt-4 font-mono text-[11px] text-solar-muted">
+                <span className="flex items-center gap-1.5 text-solar-white">
+                  <Droplets className="h-3.5 w-3.5 text-solar-cyan" aria-hidden="true" />
+                  MOSFET GPIO 13
+                </span>
+                <span>Automatic hysteresis cooling planned</span>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* Capabilities grid */}
-      <section className="border-y border-solar-border/80 bg-solar-bgSecondary py-14">
+      {/* ─── VARIED OPEN HARDWARE STRIP (Edge-to-edge editorial composition) ─── */}
+      <section className="border-t border-solar-border bg-[#0b100d] py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div className="max-w-2xl">
-              <h2 className="font-display text-2xl font-bold text-solar-white sm:text-3xl">
-                Built for Real Hardware Visibility
-              </h2>
-              <p className="mt-2 text-sm leading-relaxed text-solar-muted">
-                Every card, chart, and control reflects the actual capabilities of your
-                Arduino-ESP32 firmware.
+          <div className="flex flex-wrap items-end justify-between gap-4 pb-8">
+            <div>
+              <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-solar-green">
+                Hardware Stack
               </p>
+              <h2 className="mt-1 font-display text-2xl font-bold text-solar-white sm:text-3xl">
+                Built on Proven Components
+              </h2>
             </div>
-            <Link to="/features" className="text-sm font-medium text-solar-green hover:underline">
-              View Feature Matrix →
+            <Link
+              to="/components"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-solar-green hover:underline"
+            >
+              Inspect All 10 Components <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
 
-          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {HOME_FEATURES.map((feat) => {
-              const Icon = feat.icon;
-              return (
-                <div
-                  key={feat.title}
-                  className="panel p-5 transition-colors duration-200 hover:border-solar-green/35"
-                >
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-solar-green/25 bg-solar-green/10 text-solar-green">
-                    <Icon className="h-5 w-5" aria-hidden="true" />
-                  </div>
-                  <h3 className="mt-4 font-display text-base font-semibold text-solar-white">
-                    {feat.title}
+          <div className="grid gap-6 md:grid-cols-12">
+            <Link
+              to="/components"
+              className="group relative h-72 overflow-hidden md:col-span-6 lg:h-80"
+            >
+              <img
+                src={esp32Img}
+                alt="ESP32 development board"
+                className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.04]"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#080B0A] via-transparent to-transparent" />
+              <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between">
+                <div>
+                  <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-solar-green">
+                    Controller · Port 80
+                  </span>
+                  <h3 className="font-display text-xl font-semibold text-solar-white">
+                    ESP32 Dev Board
                   </h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-solar-muted">{feat.text}</p>
                 </div>
-              );
-            })}
+                <ArrowRight className="h-5 w-5 text-solar-green transition-transform group-hover:translate-x-1" />
+              </div>
+            </Link>
+
+            <Link
+              to="/components"
+              className="group relative h-72 overflow-hidden md:col-span-3 lg:h-80"
+            >
+              <img
+                src={ds18b20Img}
+                alt="DS18B20 temperature probes"
+                className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.04]"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#080B0A] via-transparent to-transparent" />
+              <div className="absolute bottom-4 left-4">
+                <span className="font-mono text-[10px] text-solar-cyan">GPIO 4 · OneWire</span>
+                <h3 className="font-display text-base font-semibold text-solar-white">
+                  2× DS18B20
+                </h3>
+              </div>
+            </Link>
+
+            <Link
+              to="/components"
+              className="group relative h-72 overflow-hidden md:col-span-3 lg:h-80"
+            >
+              <img
+                src={acs712Img}
+                alt="ACS712 current sensor"
+                className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.04]"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#080B0A] via-transparent to-transparent" />
+              <div className="absolute bottom-4 left-4">
+                <span className="font-mono text-[10px] text-solar-amber">GPIO 36 · ADC</span>
+                <h3 className="font-display text-base font-semibold text-solar-white">
+                  ACS712-20A
+                </h3>
+              </div>
+            </Link>
           </div>
         </div>
       </section>
 
-      {/* Compact CTA strip */}
-      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <div className="panel-elevated flex flex-col items-start justify-between gap-6 p-7 sm:p-10 lg:flex-row lg:items-center">
-          <div className="max-w-2xl">
-            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-solar-green">
-              <Wifi className="h-3.5 w-3.5" aria-hidden="true" />
-              Ready to Connect
-            </span>
-            <h2 className="mt-2 font-display text-2xl font-bold text-solar-white">
-              Connect Your ESP32 Node or Explore in Demo Mode
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-solar-muted">
-              Enter your local controller IP address to stream real telemetry, or switch to the
-              clearly labelled demonstration mode to preview the complete interface.
-            </p>
-          </div>
-          <div className="flex shrink-0 flex-wrap gap-3">
-            <Link to="/dashboard" className="btn-primary px-6 py-3">
+      {/* ─── OPEN HIGH-CONTRAST CALL TO ACTION ─── */}
+      <section className="relative overflow-hidden border-t border-solar-green/30 bg-[#080B0A]">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_center,rgba(57,255,136,0.09),transparent_60%)]"
+        />
+        <div className="relative z-10 mx-auto flex max-w-5xl flex-col items-center px-4 py-16 text-center sm:px-6 lg:py-20">
+          <Radio className="h-6 w-6 text-solar-green" aria-hidden="true" />
+          <h2 className="mt-4 font-display text-3xl font-bold tracking-tight text-solar-white sm:text-4xl">
+            Step Inside the SolarSync Instrument
+          </h2>
+          <p className="mt-3 max-w-xl text-sm leading-relaxed text-solar-muted sm:text-base">
+            Connect your ESP32&apos;s local IP address for live telemetry, or switch to the
+            explicitly labelled DEMO mode to experience the full interface.
+          </p>
+          <div className="mt-7 flex flex-wrap justify-center gap-3">
+            <Link to="/dashboard" className="btn-primary px-7 py-3">
               Open Dashboard <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
-            <Link to="/devices" className="btn-secondary px-6 py-3">
-              Configure ESP32
+            <Link to="/devices" className="btn-secondary px-7 py-3">
+              Device Setup
             </Link>
           </div>
         </div>
