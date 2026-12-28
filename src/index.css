@@ -1,0 +1,116 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --solar-bg: #080b0a;
+  --solar-bg-secondary: #0d120f;
+  --solar-card: #121a15;
+  --solar-elevated: #18221b;
+  --solar-green: #39ff88;
+  --solar-green-dark: #00c875;
+  --solar-white: #f5f7f5;
+  --solar-muted: #a1ada5;
+  --solar-border: #29362e;
+  --solar-cyan: #38d9ff;
+  --solar-amber: #ffb020;
+  --solar-red: #ff4d5d;
+}
+
+@layer base {
+  html {
+    background-color: var(--solar-bg);
+    color: var(--solar-white);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    min-height: 100vh;
+    background-color: var(--solar-bg);
+    color: var(--solar-white);
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    overflow-x: hidden;
+  }
+
+  /* Accessible focus ring */
+  :focus-visible {
+    outline: 2px solid var(--solar-green);
+    outline-offset: 2px;
+  }
+
+  /* Subtle dark scrollbars */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--solar-bg);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--solar-border);
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(57, 255, 136, 0.35);
+  }
+}
+
+@layer components {
+  .panel {
+    @apply rounded-xl border border-solar-border bg-solar-card shadow-card;
+  }
+
+  .panel-elevated {
+    @apply rounded-xl border border-solar-border bg-solar-elevated shadow-card;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-solar-green px-5 py-2.5 text-sm font-semibold text-solar-bg transition-all duration-200 hover:bg-solar-greenDark hover:shadow-glow-sm active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-solar-border bg-solar-elevated px-5 py-2.5 text-sm font-medium text-solar-white transition-all duration-200 hover:border-solar-green/50 hover:text-solar-green active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-solar-red/40 bg-solar-red/10 px-5 py-2.5 text-sm font-semibold text-solar-red transition-all duration-200 hover:border-solar-red hover:bg-solar-red/20 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .input-field {
+    @apply w-full rounded-lg border border-solar-border bg-solar-bgSecondary px-3.5 py-2.5 text-sm text-solar-white placeholder:text-solar-muted/65 transition-colors focus:border-solar-green focus:outline-none focus:ring-1 focus:ring-solar-green/35 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@keyframes pulse-flow {
+  0% {
+    stroke-dashoffset: 32;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.energy-flow-line {
+  stroke-dasharray: 6 10;
+  animation: pulse-flow 1.8s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .energy-flow-line {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
